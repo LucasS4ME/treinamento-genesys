@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Treinamentos Genesys Cloud</title>
+<link rel="icon" href="marca/icone.ico">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="entrada" class="entrada" hidden>
+  <form id="form-entrada">
+    <img src="marca/logo-branco.svg" alt="Solve4ME" height="44">
+    <h1>Treinamentos Genesys Cloud</h1>
+    <label>Usuário<input name="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+    <p id="erro-entrada" class="erro" role="alert"></p>
+    <button class="principal">Entrar</button>
+  </form>
+</main>
+
+<div id="app" hidden>
+  <header class="topo">
+    <img src="marca/logo-branco.svg" alt="Solve4ME" height="32">
+    <nav aria-label="Seções">
+      <button data-aba="prontos" aria-current="page">Treinamentos prontos</button>
+      <button data-aba="montar">Montar um novo</button>
+    </nav>
+    <button id="sair" class="discreto">Sair</button>
+  </header>
+
+  <main id="prontos" class="corpo">
+    <h1>Treinamentos prontos</h1>
+    <label class="busca">Buscar por assunto<input id="busca" type="search" placeholder="Ex.: publicar escala"></label>
+    <div id="lista-prontos"></div>
+  </main>
+
+  <main id="montar" class="corpo" hidden>
+    <h1>Montar um novo</h1>
+    <div class="duas">
+      <form id="operacao">
+        <h2>Sobre a operação</h2>
+        <fieldset><legend>Licença do Genesys Cloud</legend>
+          <label><input type="radio" name="licenca" value="1"> CX 1</label>
+          <label><input type="radio" name="licenca" value="2"> CX 2</label>
+          <label><input type="radio" name="licenca" value="3" checked> CX 3 ou CX 4</label>
+        </fieldset>
+        <fieldset><legend>Como atendem</legend>
+          <label><input type="checkbox" name="canal" value="voz" checked> Voz</label>
+          <label><input type="checkbox" name="canal" value="campanha"> Campanhas de discagem</label>
+          <label><input type="checkbox" name="canal" value="email"> E-mail</label>
+          <label><input type="checkbox" name="canal" value="mensagem"> Mensagens e chat</label>
+        </fieldset>
+        <fieldset><legend>Quem vai ser treinado</legend>
+          <label><input type="checkbox" name="publico" value="operador" checked> Operadores</label>
+          <label><input type="checkbox" name="publico" value="supervisor"> Supervisores</label>
+          <label><input type="checkbox" name="publico" value="controldesk"> Control Desk</label>
+          <label><input type="checkbox" name="publico" value="qualidade"> Qualidade</label>
+          <label><input type="checkbox" name="publico" value="planejamento"> Planejamento (WFM)</label>
+        </fieldset>
+        <p class="ajuda">Mudar uma opção refaz a seleção dos módulos.</p>
+      </form>
+      <section aria-labelledby="t-modulos">
+        <div class="linha-titulo"><h2 id="t-modulos">Módulos</h2><button id="limpar" type="button" class="discreto">Desmarcar todos</button></div>
+        <div id="lista-modulos"></div>
+      </section>
+    </div>
+    <form id="gerar" class="barra">
+      <label>Título<input name="titulo" maxlength="60" value="Manual de treinamento" required></label>
+      <label>Empresa (opcional)<input name="empresa" maxlength="40"></label>
+      <p id="resumo" aria-live="polite"></p>
+      <button class="principal">Gerar PDF</button>
+    </form>
+  </main>
+  <p id="aviso" class="aviso" role="status" hidden></p>
+</div>
+<noscript>Esta página precisa de JavaScript.</noscript>
+<script src="app.js" type="module"></script>
+</body>
+</html>
