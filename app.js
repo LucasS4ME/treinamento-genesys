@@ -1,4 +1,6 @@
 // Página de treinamentos: abre os arquivos com a senha e junta os módulos escolhidos em um PDF.
+import { contar, tamanhoTitulo } from "./indice.js";
+
 const $ = s => document.querySelector(s);
 const el = (tag, props = {}, ...filhos) => { const n = Object.assign(document.createElement(tag), props); n.append(...filhos); return n; };
 const deB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
@@ -54,7 +56,7 @@ $("#form-entrada").addEventListener("submit", async ev => {
   bt.disabled = true; erro.textContent = "";
   try {
     const bruta = await chaveDaSenha(f.usuario.value, f.senha.value);
-    if (bruta) { await entrar(bruta); f.reset(); } else erro.textContent = "Usuário ou senha incorretos.";
+    if (bruta) { await entrar(bruta); f.reset(); } else erro.textContent = "Usuário ou senha incorretos";
   } catch { erro.textContent = "Não foi possível entrar. Confira a internet e tente de novo."; }
   bt.disabled = false;
 });
@@ -82,7 +84,7 @@ function salvar(bytes, nome) {
 }
 async function baixarPronto(bt, item) {
   bt.setAttribute("aria-busy", "true");
-  try { salvar(await arquivo(item.arquivo), item.nome); } catch { avisar("O PDF não baixou. Tente de novo."); }
+  try { salvar(await arquivo(item.arquivo), item.nome); } catch { avisar("O PDF não baixou. Tente de novo"); }
   bt.removeAttribute("aria-busy");
 }
 const semAcento = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -93,7 +95,8 @@ function mostrarProntos() {
   const blocos = cat.temas.flatMap(t => {
     const itens = t.assuntos.filter(a => bate(a.titulo + " " + t.nome));
     if (!itens.length) return [];
-    const manual = el("button", { className: "completo", textContent: "Baixar manual completo" });
+    const manual = el("button", { className: "completo" });
+    manual.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>Manual completo';
     manual.onclick = () => baixarPronto(manual, t.manual);
     return el("section", { className: "tema" },
       el("div", {}, el("h2", { textContent: t.nome }), el("p", { textContent: paginas(t.manual.paginas) }), manual),
@@ -103,7 +106,7 @@ function mostrarProntos() {
         return el("li", {}, b);
       })));
   });
-  $("#lista-prontos").replaceChildren(...(blocos.length ? blocos : [el("p", { textContent: "Nenhum assunto com essas palavras. Tente uma palavra só, como escala ou fila." })]));
+  $("#lista-prontos").replaceChildren(...(blocos.length ? blocos : [el("p", { textContent: "Nenhum assunto com essas palavras. Tente uma só, como escala ou fila" })]));
 }
 $("#busca").addEventListener("input", mostrarProntos);
 
@@ -116,7 +119,7 @@ function mostrarModulos() {
     const todos = el("input", { type: "checkbox" });
     const lista = el("div", { className: "modulos" }, ...t.modulos.map(m => el("label", {},
       el("input", { type: "checkbox", value: m.id }),
-      el("span", {}, m.titulo, el("small", { textContent: m.descricao }), el("small", { className: "extra" })))));
+      el("span", {}, el("span", { className: "nome" }, m.titulo, el("small", { textContent: m.paginas + " p." })), el("small", { textContent: m.descricao }), el("small", { className: "extra" })))));
     const g = el("div", { className: "grupo" }, el("label", {}, todos, el("h3", { textContent: t.nome })), lista);
     todos.onchange = () => { lista.querySelectorAll("input").forEach(c => c.checked = todos.checked); atualizar(); };
     lista.onchange = atualizar;
@@ -149,23 +152,35 @@ function atualizar() {
     const cs = [...g.querySelectorAll(".modulos input")], n = cs.filter(c => c.checked).length, t = g.querySelector("input");
     t.checked = n === cs.length; t.indeterminate = n > 0 && n < cs.length;
   }
-  const ts = escolhidos(), ms = ts.flatMap(t => t.modulos);
-  const p = ms.reduce((s, m) => s + m.paginas, 0);
-  $("#resumo").textContent = ms.length ? `${ms.length} ${ms.length === 1 ? "módulo" : "módulos"}, cerca de ${p + 5 + ts.length} páginas` : "Marque pelo menos um módulo.";
+  previa();
+}
+
+/* capa e índice ao vivo: o manual que vai sair */
+function previa(recado) {
+  const f = $("#gerar"), titulo = f.titulo.value.trim() || "Manual de treinamento";
+  $("#capa-titulo").textContent = titulo;
+  $("#capa-titulo").classList.toggle("menor", tamanhoTitulo(titulo) < 43);
+  $("#capa-empresa").textContent = f.empresa.value.trim();
+  const ts = escolhidos(), ms = ts.flatMap(t => t.modulos), { inicio, total } = contar(ts, cat.fixos);
+  $("#indice").replaceChildren(...(ms.length ? ms.map((m, i) => el("li", {}, el("b", { textContent: i + 1 }), el("span", { textContent: m.titulo }), el("small", { textContent: inicio[i] })))
+    : [el("li", { className: "vazio", textContent: "Marque um módulo para montar o índice" })]));
+  $("#resumo").textContent = recado || (ms.length ? `${ms.length} ${ms.length === 1 ? "módulo" : "módulos"}, ${total} páginas` : "Nenhum módulo marcado");
   $("#gerar button").disabled = !ms.length;
 }
+$("#gerar").addEventListener("input", () => previa());
 
 $("#gerar").addEventListener("submit", async ev => {
   ev.preventDefault();
   const f = ev.target, bt = f.querySelector("button"), titulo = f.titulo.value.trim() || "Manual de treinamento", empresa = f.empresa.value.trim();
+  let recado;
   bt.disabled = true; bt.textContent = "Gerando…";
   try {
     const { montarPdf } = await import("./pdf.js");
     const bytes = await montarPdf({ titulo, empresa, temas: escolhidos(), fixos: cat.fixos, fontes: cat.fontes, arquivo });
     salvar(bytes, `${[titulo, empresa].filter(Boolean).join(" - ").replace(/[\\/:*?"<>|]/g, " ")}.pdf`);
-    avisar("PDF gerado. Ele está na pasta de downloads.");
-  } catch (e) { console.error(e); avisar("O PDF não foi gerado. Confira a internet e tente de novo."); }
-  bt.textContent = "Gerar PDF"; atualizar();
+    recado = "PDF gerado. Ele está na pasta de downloads";
+  } catch (e) { console.error(e); recado = "O PDF não foi gerado. Confira a internet e tente de novo"; }
+  bt.textContent = "Gerar PDF"; previa(recado);
 });
 
 /* ---------- início ---------- */

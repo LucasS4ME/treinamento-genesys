@@ -24,8 +24,8 @@
   <header class="topo">
     <img src="marca/logo-branco.svg" alt="Solve4ME" height="32">
     <nav aria-label="Seções">
-      <button data-aba="prontos" aria-current="page">Treinamentos prontos</button>
-      <button data-aba="montar">Montar um novo</button>
+      <button data-aba="prontos" aria-current="page"><span class="longo">Treinamentos </span>prontos</button>
+      <button data-aba="montar">Montar<span class="longo"> um novo</span></button>
     </nav>
     <button id="sair" class="discreto">Sair</button>
   </header>
@@ -59,17 +59,26 @@
           <label><input type="checkbox" name="publico" value="qualidade"> Qualidade</label>
           <label><input type="checkbox" name="publico" value="planejamento"> Planejamento (WFM)</label>
         </fieldset>
-        <p class="ajuda">Mudar uma opção refaz a seleção dos módulos.</p>
+        <p class="ajuda">Mudar uma opção refaz a seleção dos módulos</p>
       </form>
       <section aria-labelledby="t-modulos">
         <div class="linha-titulo"><h2 id="t-modulos">Módulos</h2><button id="limpar" type="button" class="discreto">Desmarcar todos</button></div>
         <div id="lista-modulos"></div>
       </section>
+      <aside class="previa" aria-label="Prévia do manual">
+        <div class="capa" aria-hidden="true">
+          <img class="ondas" src="marca/ondas.svg" alt="">
+          <img class="logo" src="marca/logo-branco.svg" alt="">
+          <div class="titulo"><p id="capa-titulo"></p><small>Genesys Cloud, passo a passo</small></div>
+          <span>Treinamento4ME</span><span id="capa-empresa"></span>
+        </div>
+        <div class="indice"><h2>Conteúdo</h2><ol id="indice"></ol></div>
+      </aside>
     </div>
     <form id="gerar" class="barra">
       <label>Título<input name="titulo" maxlength="60" value="Manual de treinamento" required></label>
       <label>Empresa (opcional)<input name="empresa" maxlength="40"></label>
-      <p id="resumo" aria-live="polite"></p>
+      <p id="resumo" role="status"></p>
       <button class="principal">Gerar PDF</button>
     </form>
   </main>

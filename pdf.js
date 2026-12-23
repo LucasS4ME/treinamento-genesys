@@ -1,6 +1,7 @@
 // Junta os módulos (PDFs sem numeração) e escreve capa, índice, números e rodapé.
 import "./vendor/pdf-lib.min.js";
 import "./vendor/fontkit.umd.min.js";
+import { folhasIndice, colunasRevisao, tamanhoTitulo } from "./indice.js";
 const { PDFDocument, PDFName, PDFString, rgb } = window.PDFLib;
 
 const MM = 72 / 25.4, W = 595.28, H = 841.89;
@@ -22,18 +23,6 @@ function quebrar(texto, fonte, tam, larg) {
     atual = atual ? atual + " " + pal : pal;
   }
   return [...linhas, atual];
-}
-
-// Índice e "O que já sei fazer": divide em colunas/páginas antes de desenhar, para saber quantas páginas ocupam
-function dividir(mods, altura, alturaModulo, alturaLicao) {
-  const partes = [[]];
-  let y = 0;
-  for (const m of mods) {
-    const h = alturaModulo + m.licoes.length * alturaLicao;
-    if (y && y + h > altura) { partes.push([]); y = 0; }
-    partes.at(-1).push(m); y += h;
-  }
-  return partes;
 }
 
 export async function montarPdf({ titulo, empresa, temas, fixos, fontes, arquivo }) {
@@ -58,14 +47,14 @@ export async function montarPdf({ titulo, empresa, temas, fixos, fontes, arquivo
 
   /* capa */
   const [capa] = await juntar(fixos.capa);
-  const tam = titulo.length > 34 ? 32 : 43;
+  const tam = tamanhoTitulo(titulo);
   let y = H - 186 * MM - tam * .95;
   for (const l of quebrar(titulo, forte, tam, W - 40 * MM)) { capa.drawText(l, { x: 20 * MM, y, size: tam, font: forte, color: BRANCO }); y -= tam * 1.08; }
   capa.drawText("Genesys Cloud, passo a passo", { x: 20 * MM, y: y + tam * 1.08 - tam * .3 - 5 * MM - 14, size: 16, font: normal, color: GELO });
   if (empresa) capa.drawText(empresa, { x: W - 20 * MM - normal.widthOfTextAtSize(empresa, 10), y: 18 * MM + 3, size: 10, font: normal, color: GELO });
 
   /* índice: reserva as páginas agora e escreve no fim */
-  const partes = dividir(mods, 222 * MM, 26, 15.5);
+  const partes = folhasIndice(mods);
   const indice = partes.map(() => doc.addPage([W, H]));
   const como = await juntar(fixos.como);
   const numerar = [...indice, ...como];
@@ -85,7 +74,7 @@ export async function montarPdf({ titulo, empresa, temas, fixos, fontes, arquivo
   /* consulta */
   const consulta = doc.getPageCount();
   for (const t of temas) numerar.push(...await juntar(t.glossario));
-  const colunas = dividir(mods, 215 * MM, 28, 15.5);
+  const colunas = colunasRevisao(mods);
   for (let c = 0; c < colunas.length; c += 2) {
     const p = doc.addPage([W, H]); numerar.push(p);
     p.drawText("O que já sei fazer", { x: 16 * MM, y: H - 18 * MM - 20, size: 24, font: forte, color: MARINHO });
