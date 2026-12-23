@@ -1,4 +1,15 @@
 {
  "iteracoes": 600000,
- "usuarios": []
+ "usuarios": [
+  {
+   "id": "7cadab457ad8d811f134",
+   "sal": "3Vm7uRaZ0AYEjlW0cOi7AQ==",
+   "chave": "ZMYClPqo12SxWk9jPaq4vqAqtl+ZKSqleaVJhJNlvxnci0MltvscxaKaWcj+bBJ+EfWNSEcSZE0RrG6e"
+  },
+  {
+   "id": "41dd6eb7c436640a9e5d",
+   "sal": "V+9Exsw0aLnWVkFby6g2Zw==",
+   "chave": "+A+nW58w0wrNFRnBYLrgF4cvtwhjzyfUQjTLKe+8pomkcsJQWnFr3QOvXprySocucP834Y63u3fxWvwg"
+  }
+ ]
 }
