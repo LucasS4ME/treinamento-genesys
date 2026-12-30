@@ -26,6 +26,7 @@
     <nav aria-label="Seções">
       <button data-aba="prontos" aria-current="page"><span class="longo">Treinamentos </span>prontos</button>
       <button data-aba="montar">Montar<span class="longo"> um novo</span></button>
+      <button data-aba="preparacao">Preparação<span class="longo"> do ambiente</span></button>
     </nav>
     <button id="sair" class="discreto">Sair</button>
   </header>
@@ -34,6 +35,12 @@
     <h1>Treinamentos prontos</h1>
     <label class="busca">Buscar por assunto<input id="busca" type="search" placeholder="Ex.: publicar escala"></label>
     <div id="lista-prontos"></div>
+  </main>
+
+  <main id="preparacao" class="corpo" hidden>
+    <h1>Preparação do ambiente</h1>
+    <p class="intro">Guias para a TI do cliente, antes da implantação. Cada um termina com uma lista para preencher e devolver à Solve4ME.</p>
+    <div id="lista-guias"></div>
   </main>
 
   <main id="montar" class="corpo" hidden>

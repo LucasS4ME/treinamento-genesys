@@ -63,6 +63,13 @@ input[type=radio], input[type=checkbox] { width: 16px; height: 16px; margin: 2px
 button[aria-busy=true] { opacity: .55; cursor: progress; }
 .aviso { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; background: var(--texto); color: #fff; padding: 12px 20px; border-radius: 8px; max-width: calc(100vw - 32px); }
 
+/* preparação do ambiente */
+.intro { color: var(--apoio); max-width: 640px; margin: -8px 0 32px; }
+.guia { border-top: 1px solid var(--linha); padding: 24px 0; display: flex; align-items: center; gap: 16px 32px; max-width: 960px; }
+.guia > div { flex: 1; min-width: 0; }
+.guia p { color: var(--apoio); margin-top: 4px; max-width: 600px; }
+.guia .completo { flex: none; }
+
 /* montar */
 .duas { display: grid; grid-template-columns: 208px minmax(0, 1fr) 296px; gap: 48px; align-items: start; }
 #montar { padding-bottom: 0; }
@@ -122,10 +129,15 @@ fieldset label { display: flex; gap: 8px; }
   .barra p { padding: 0; font-size: 13px; }
 }
 @media (max-width: 600px) {
-  .topo { gap: 12px; padding: 0 16px; }
-  .topo nav button { padding: 0 12px; }
+  .topo { gap: 8px; padding: 0 12px; font-size: 14px; }
+  .topo > img { height: 26px; }
+  .topo nav { gap: 0; }
+  .topo nav button { padding: 0 8px; }
+  .topo .discreto { padding: 0 4px; }
   .longo { display: none; }
   .corpo { padding: 24px 16px 40px; }
+  .guia { flex-wrap: wrap; justify-content: space-between; }
+  .guia > div { flex-basis: 100%; }
   .assuntos { columns: 1; }
   .assuntos button { min-height: 44px; align-items: center; }
   .modulos { grid-template-columns: minmax(0, 1fr); }

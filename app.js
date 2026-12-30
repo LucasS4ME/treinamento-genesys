@@ -44,6 +44,7 @@ async function entrar(bruta) {
   cat = JSON.parse(new TextDecoder().decode(await arquivo("catalogo")));
   sessionStorage.setItem("acesso", paraB64(bruta));
   mostrarProntos();
+  mostrarGuias();
   mostrarModulos();
   sugerir();
   $("#entrada").hidden = true;
@@ -89,15 +90,25 @@ async function baixarPronto(bt, item) {
 }
 const semAcento = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+function botaoBaixar(texto, item) {
+  const b = el("button", { className: "completo" });
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>' + texto;
+  b.onclick = () => baixarPronto(b, item);
+  return b;
+}
+function mostrarGuias() {
+  $("#lista-guias").replaceChildren(...cat.guias.map(g => el("section", { className: "guia" },
+    el("div", {}, el("h2", { textContent: g.titulo }), el("p", { textContent: g.descricao })),
+    el("small", { textContent: paginas(g.paginas) }), botaoBaixar("Baixar PDF", g))));
+}
+
 function mostrarProntos() {
   const termos = semAcento($("#busca").value).split(/\s+/).filter(Boolean);
   const bate = t => termos.every(x => semAcento(t).includes(x));
   const blocos = cat.temas.flatMap(t => {
     const itens = t.assuntos.filter(a => bate(a.titulo + " " + t.nome));
     if (!itens.length) return [];
-    const manual = el("button", { className: "completo" });
-    manual.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5"/></svg>Manual completo';
-    manual.onclick = () => baixarPronto(manual, t.manual);
+    const manual = botaoBaixar("Manual completo", t.manual);
     return el("section", { className: "tema" },
       el("div", {}, el("h2", { textContent: t.nome }), el("p", { textContent: paginas(t.manual.paginas) }), manual),
       el("ul", { className: "assuntos" }, ...itens.map(a => {
